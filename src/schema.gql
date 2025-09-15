@@ -1,0 +1,104 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type AuthResponse {
+  organizationId: Float!
+  token: String!
+  userId: Float!
+}
+
+type Category {
+  createdAt: DateTime!
+  description: String
+  id: Int!
+  name: String!
+  organization: Organization!
+  organizationId: Int!
+  updatedAt: DateTime!
+}
+
+input CreateCategoryDto {
+  description: String
+  name: String!
+  organizationId: Int!
+}
+
+input CreateProductDto {
+  categoryId: Int!
+  name: String!
+  organizationId: Int!
+  price: Float!
+  stock: Int!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+input LoginDto {
+  email: String!
+}
+
+type Mutation {
+  createCategory(input: CreateCategoryDto!): Category!
+  createProduct(input: CreateProductDto!): Product!
+  login(input: LoginDto!): AuthResponse!
+  placeOrder(input: PlaceOrderDto!): Order!
+}
+
+type Order {
+  createdAt: DateTime!
+  id: Int!
+  organization: Organization!
+  organizationId: Int!
+  product: Product!
+  productId: Int!
+  quantity: Int!
+  totalPrice: Float!
+  updatedAt: DateTime!
+  user: User!
+  userId: Int!
+}
+
+type Organization {
+  createdAt: DateTime!
+  id: Int!
+  name: String!
+  updatedAt: DateTime!
+}
+
+input PlaceOrderDto {
+  productId: Int!
+  quantity: Int!
+}
+
+type Product {
+  category: Category!
+  categoryId: Int!
+  createdAt: DateTime!
+  id: Int!
+  name: String!
+  organization: Organization!
+  organizationId: Int!
+  price: Float!
+  stock: Int!
+  updatedAt: DateTime!
+}
+
+type Query {
+  categories(organizationId: Int!): [Category!]!
+  orders(organizationId: Int!): [Order!]!
+  products(organizationId: Int!): [Product!]!
+}
+
+type User {
+  createdAt: DateTime!
+  email: String!
+  id: Int!
+  name: String!
+  organization: Organization!
+  organizationId: Int!
+  updatedAt: DateTime!
+}
