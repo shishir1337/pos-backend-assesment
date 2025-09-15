@@ -14,9 +14,78 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Organization model for multi-tenant support
+model Organization {
+  id          Int      @id @default(autoincrement())
+  name        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  users       User[]
+  products    Product[]
+  categories  Category[]
+  orders      Order[]
+}
+
+// User model with organization relationship
 model User {
   id             Int      @id @default(autoincrement())
   name           String
   email          String   @unique
   organizationId Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  
+  // Relations
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  orders         Order[]
+}
+
+// Category model for product categorization
+model Category {
+  id             Int      @id @default(autoincrement())
+  name           String
+  description    String?
+  organizationId Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  
+  // Relations
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  products       Product[]
+}
+
+// Product model with category and organization relationships
+model Product {
+  id             Int      @id @default(autoincrement())
+  name           String
+  price          Decimal  @db.Decimal(10, 2)
+  stock          Int      @default(0)
+  categoryId     Int
+  organizationId Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  
+  // Relations
+  category       Category     @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  orders         Order[]
+}
+
+// Order model for tracking purchases
+model Order {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  productId      Int
+  quantity       Int
+  totalPrice     Decimal  @db.Decimal(10, 2)
+  organizationId Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  
+  // Relations
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product        Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 }
